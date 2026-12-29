@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Supabase JS Client (Cloud Sync) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -348,22 +350,55 @@
         </svg>
         <span class="hidden lg:inline">Reset</span>
       </button>
+
+      <!-- Employee User Pill & Sign Out -->
+      <div id="userMenu" class="hidden items-center gap-2 pl-2 ml-1 border-l border-slate-200">
+        <button id="btnTeamModal" type="button" title="Manage Team & Roles"
+          class="hidden items-center gap-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold px-2.5 py-2 rounded-lg transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="hidden sm:inline">Team</span>
+        </button>
+        <span id="userRoleBadge" class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Guest</span>
+        <span id="userEmailLabel" class="hidden xl:inline text-xs font-medium text-slate-600 max-w-[160px] truncate"></span>
+        <button id="btnSignOut" type="button" title="Sign Out"
+          class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-2.5 py-2 rounded-lg transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span class="hidden sm:inline">Sign Out</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 1: MULTI-PROJECT PORTFOLIO DASHBOARD                             -->
+  <!-- ERROR BANNER (Circular Dependencies)                                  -->
+  <!-- ===================================================================== -->
+  <div id="errorBanner" class="hidden bg-rose-50 border-b border-rose-200 px-4 py-2.5 flex items-center justify-between gap-3 shrink-0 z-20">
+    <div class="flex items-center gap-2 text-xs sm:text-sm font-medium text-rose-800">
+      <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-8.17 14.15A2 2 0 003.83 21h16.34a2 2 0 001.71-2.99L13.71 3.86a2 2 0 00-3.42 0z" />
+      </svg>
+      <span id="errorBannerText">Circular dependency detected.</span>
+    </div>
+    <button id="btnDismissError" type="button" class="text-rose-500 hover:text-rose-800 text-xs font-bold px-2 py-1 rounded-lg hover:bg-rose-100 transition cursor-pointer">Dismiss</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: PORTFOLIO DASHBOARD                                           -->
   <!-- ===================================================================== -->
   <main id="viewPortfolio" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 lg:p-8">
     <div class="max-w-7xl mx-auto space-y-6">
-      <!-- Header Row -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <!-- Hero Banner -->
+      <div class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Projects Portfolio</h1>
-          <p class="text-sm text-slate-500 mt-0.5">Manage active construction schedules, templates, and milestones across all jobs.</p>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Projects Portfolio</h1>
+          <p class="text-slate-300 text-xs sm:text-sm mt-1">Manage schedules, FS/SS/FF dependencies, subtasks, and PDF reports across all Cal Morling Construction jobs.</p>
         </div>
         <button id="btnNewProjectHero" type="button"
-          class="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+          class="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs transition cursor-pointer shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
@@ -371,153 +406,116 @@
         </button>
       </div>
 
-      <!-- Summary KPI Cards -->
+      <!-- KPI Summary Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Projects</div>
-          <div id="kpiProjects" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</div>
-          <div class="text-xs text-slate-400 mt-1">Stored locally in browser</div>
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active Projects</div>
+          <div id="kpiProjects" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Tasks</div>
-          <div id="kpiTasks" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</div>
-          <div class="text-xs text-slate-400 mt-1">Across all schedules</div>
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Tasks</div>
+          <div id="kpiTasks" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Avg % Complete</div>
-          <div id="kpiProgress" class="text-2xl sm:text-3xl font-extrabold text-brand-600 mt-1">0%</div>
-          <div class="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
-            <div id="kpiProgressBar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Avg Progress</span>
+            <span id="kpiProgress" class="text-sm font-extrabold text-brand-600">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-3">
+            <div id="kpiProgressBar" class="h-full bg-brand-600 rounded-full transition-all" style="width: 0%"></div>
           </div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Upcoming Milestones</div>
-          <div id="kpiMilestones" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</div>
-          <div class="text-xs text-slate-400 mt-1">Incomplete 0-day gates</div>
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Open Milestones</div>
+          <div id="kpiMilestones" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
         </div>
       </div>
 
-      <!-- Responsive Project Card Grid -->
-      <div id="projectGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-        <!-- Cards injected dynamically by JavaScript -->
-      </div>
+      <!-- Project Cards Grid -->
+      <div id="projectGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
     </div>
   </main>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 2: PROJECT SCHEDULE (TASK LIST + INTERACTIVE SVG GANTT)          -->
+  <!-- VIEW 2: ACTIVE PROJECT SCHEDULE (Split Pane Task List + SVG Gantt)    -->
   <!-- ===================================================================== -->
-  <div id="viewSchedule" class="hidden flex-1 flex flex-col overflow-hidden">
-    <!-- Print-Only Header for PDF Export -->
+  <section id="viewSchedule" class="hidden flex-1 flex-col overflow-hidden">
+    <!-- Print-only Header -->
     <div id="printHeader">
-      <div class="flex items-center gap-3">
-        <div class="h-10 px-3 rounded-lg bg-slate-900 text-white font-extrabold text-sm tracking-wider flex items-center justify-center">CMC</div>
-        <div>
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Cal Morling Construction</div>
-          <div id="printProjectName" class="text-xl font-extrabold text-slate-900">Project Schedule</div>
-        </div>
+      <div>
+        <div class="text-xs font-extrabold tracking-widest uppercase text-slate-500">CMC — Cal Morling Construction</div>
+        <h1 id="printProjectName" class="text-2xl font-extrabold text-slate-900 mt-0.5">Project Schedule</h1>
       </div>
       <div class="text-right text-xs text-slate-600 space-y-0.5">
         <div><strong>Start Date:</strong> <span id="printStartDate">—</span></div>
-        <div><strong>Status / Progress:</strong> <span id="printStatusProgress">—</span></div>
+        <div><strong>Status:</strong> <span id="printStatusProgress">—</span></div>
         <div><strong>Generated:</strong> <span id="printGeneratedDate">—</span></div>
       </div>
     </div>
 
-    <!-- Error / Circular Dependency Warning Banner -->
-    <div id="errorBanner" class="hidden bg-rose-50 border-b border-rose-200 px-4 py-2.5 text-rose-800 text-xs sm:text-sm flex items-center justify-between gap-3 shrink-0 z-10">
-      <div class="flex items-center gap-2 font-medium">
-        <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-8.17 14.15A2 2 0 003.83 21h16.34a2 2 0 001.71-2.99L13.71 3.86a2 2 0 00-3.42 0z" />
-        </svg>
-        <span id="errorBannerText">Circular dependency detected.</span>
-      </div>
-      <button id="btnDismissError" type="button" class="text-rose-600 hover:text-rose-900 font-semibold text-xs underline cursor-pointer shrink-0">Dismiss</button>
-    </div>
-
-    <!-- Mobile View Toggle & Desktop Legend Bar -->
-    <div id="scheduleToolbar" class="bg-slate-100 border-b border-slate-200 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
-      <!-- Mobile Tabs -->
-      <div class="flex md:hidden w-full bg-slate-200/80 p-1 rounded-xl">
-        <button id="tabList" type="button"
-          class="flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-xs transition cursor-pointer">
-          Task List
-        </button>
-        <button id="tabGantt" type="button"
-          class="flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">
-          Gantt Chart
-        </button>
+    <!-- Schedule Toolbar -->
+    <div id="scheduleToolbar" class="bg-slate-50 border-b border-slate-200 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <!-- Mobile View Tabs -->
+      <div class="flex md:hidden items-center bg-slate-200/70 p-0.5 rounded-lg text-xs font-semibold">
+        <button id="tabList" type="button" class="px-3 py-1.5 rounded-md bg-white text-slate-900 shadow-xs transition cursor-pointer">Task List</button>
+        <button id="tabGantt" type="button" class="px-3 py-1.5 rounded-md text-slate-600 transition cursor-pointer">Gantt Chart</button>
       </div>
 
       <!-- Desktop Legend -->
-      <div class="hidden md:flex items-center gap-4 text-xs text-slate-600">
-        <span class="font-medium text-slate-700">Legend:</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2.5 rounded-sm bg-slate-600 inline-block"></span>Phase</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2.5 rounded-sm bg-blue-500 inline-block"></span>Task</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 bg-amber-500 inline-block"></span>Milestone</span>
-        <span class="inline-flex items-center gap-1 text-slate-400">|</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-slate-500 inline-block"></span>FS</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-teal-600 inline-block"></span>SS</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-violet-600 inline-block"></span>FF</span>
+      <div class="hidden md:flex items-center gap-3 text-[11px] font-medium text-slate-600">
+        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-slate-500"></span> FS</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-teal-600"></span> SS</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-violet-600"></span> FF</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rotate-45 bg-amber-500 inline-block"></span> Milestone</span>
       </div>
 
-      <!-- Schedule Stats & Expand/Collapse All -->
-      <div class="hidden md:flex items-center gap-3 text-xs font-medium text-slate-600">
-        <div class="inline-flex items-center gap-1">
-          <button id="btnExpandAll" type="button" class="px-2 py-1 rounded-md bg-white hover:bg-slate-200 border border-slate-300 text-[11px] font-semibold text-slate-700 transition cursor-pointer">Expand All</button>
-          <button id="btnCollapseAll" type="button" class="px-2 py-1 rounded-md bg-white hover:bg-slate-200 border border-slate-300 text-[11px] font-semibold text-slate-700 transition cursor-pointer">Collapse All</button>
-        </div>
-        <span class="text-slate-300">|</span>
-        <span id="statTasks">0 tasks</span>
-        <span class="text-slate-300">•</span>
-        <span id="statRange">—</span>
-        <span class="text-slate-300">•</span>
-        <span id="statSaved" class="text-emerald-600 inline-flex items-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Auto-saved
+      <!-- Right: Expand/Collapse All + Stats -->
+      <div class="flex items-center gap-2 ml-auto text-[11px] sm:text-xs font-medium text-slate-500">
+        <button id="btnExpandAll" type="button" class="px-2 py-1 rounded-md bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold transition cursor-pointer">Expand All</button>
+        <button id="btnCollapseAll" type="button" class="px-2 py-1 rounded-md bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold transition cursor-pointer">Collapse All</button>
+        <span class="hidden sm:inline text-slate-300">|</span>
+        <span id="statTasks" class="hidden sm:inline font-semibold text-slate-700">0 tasks</span>
+        <span id="statRange" class="hidden lg:inline">—</span>
+        <span id="statSaved" class="text-amber-600 inline-flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Local only
         </span>
       </div>
     </div>
 
-    <!-- Split Workspace -->
-    <main id="scheduleMain" class="flex-1 flex overflow-hidden relative">
-      <!-- LEFT PANE: RESIZABLE TASK LIST TABLE -->
-      <section id="paneList" class="w-full md:w-auto flex flex-col bg-white overflow-hidden shrink-0 min-w-0">
+    <!-- Main Split Pane -->
+    <div id="scheduleMain" class="flex-1 flex overflow-hidden relative">
+      <!-- Left Pane: Task List Table -->
+      <div id="paneList" class="flex flex-col bg-white border-r border-slate-200 overflow-hidden w-full md:w-auto">
         <div id="listScrollContainer" class="flex-1 overflow-auto custom-scroll">
-          <table id="taskTable" class="table-fixed border-collapse text-left">
-            <colgroup id="taskTableColgroup">
-              <!-- Populated dynamically from colWidths -->
-            </colgroup>
-            <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 z-10 shadow-xs">
-              <tr id="taskTableHeaderRow" class="gantt-header text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <!-- Populated dynamically with drag handles -->
-              </tr>
+          <table id="taskTable" class="border-collapse table-fixed text-xs">
+            <colgroup id="taskTableColgroup"></colgroup>
+            <thead class="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 gantt-header">
+              <tr id="taskTableHeaderRow" class="text-[11px] font-bold uppercase tracking-wider text-slate-500"></tr>
             </thead>
-            <tbody id="taskTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
-              <!-- Rows injected dynamically -->
-            </tbody>
+            <tbody id="taskTableBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
-      </section>
+      </div>
 
-      <!-- DRAGGABLE VERTICAL SPLITTER (Desktop only) -->
-      <div id="splitResizer" class="hidden md:flex split-resizer shrink-0 items-center justify-center" title="Drag to resize panes (double-click to reset)"></div>
+      <!-- Draggable Vertical Divider (Desktop Only) -->
+      <div id="splitResizer" class="hidden md:block split-resizer shrink-0" title="Drag to resize panels (double-click to reset)"></div>
 
-      <!-- RIGHT PANE: INTERACTIVE SVG GANTT CHART -->
-      <section id="paneGantt" class="hidden md:flex flex-1 min-w-0 flex-col bg-slate-50 overflow-hidden">
-        <div id="ganttScrollContainer" class="flex-1 overflow-auto custom-scroll relative bg-white">
-          <svg id="ganttSvg" class="block select-none"></svg>
+      <!-- Right Pane: SVG Gantt Chart -->
+      <div id="paneGantt" class="hidden md:flex flex-col bg-white overflow-hidden">
+        <div id="ganttScrollContainer" class="flex-1 overflow-auto custom-scroll">
+          <svg id="ganttSvg" class="block"></svg>
         </div>
-      </section>
-    </main>
-  </div>
+      </div>
+    </div>
+  </section>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: NEW / EDIT PROJECT                                             -->
+  <!-- MODAL: CREATE / EDIT PROJECT                                          -->
   <!-- ===================================================================== -->
   <div id="projectModalBackdrop" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-50 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <h2 id="projectModalTitle" class="text-base font-bold text-slate-900">New Project</h2>
+        <h2 id="projectModalTitle" class="text-base font-bold text-slate-900">Create New Project</h2>
         <button id="btnCloseProjectModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -525,34 +523,34 @@
         </button>
       </div>
       <form id="projectForm" class="p-5 space-y-4">
-        <input type="hidden" id="projEditId" />
+        <input id="projEditId" type="hidden" />
         <div>
-          <label for="projName" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Project Name</label>
-          <input id="projName" type="text" required placeholder="e.g., Oak Street Basement Finish"
-            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <label for="projName" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Project Name</label>
+          <input id="projName" type="text" required placeholder="e.g. Smith Master Bath Remodel"
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="projClient" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Client / Owner</label>
-            <input id="projClient" type="text" placeholder="e.g., Smith Family"
-              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <label for="projClient" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Client</label>
+            <input id="projClient" type="text" placeholder="Client name"
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
           </div>
           <div>
-            <label for="projLocation" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Location</label>
+            <label for="projLocation" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Location</label>
             <input id="projLocation" type="text" placeholder="City, State"
-              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="projStartDate" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Default Start Date</label>
+            <label for="projStartDate" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Start Date</label>
             <input id="projStartDate" type="date" required
-              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
           </div>
           <div>
-            <label for="projStatus" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Status</label>
+            <label for="projStatus" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Status</label>
             <select id="projStatus"
-              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
               <option value="Active">Active</option>
               <option value="Planning">Planning</option>
               <option value="Template">Template</option>
@@ -561,34 +559,33 @@
           </div>
         </div>
         <div id="projTemplateGroup">
-          <label for="projTemplate" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Start From</label>
+          <label for="projTemplate" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Start From</label>
           <select id="projTemplate"
-            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-            <option value="blank">Blank Project (1 Starter Phase)</option>
-            <!-- Existing projects populated as templates -->
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="blank">Blank Project</option>
           </select>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button id="btnCancelProjectModal" type="button"
             class="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-xl transition cursor-pointer">Cancel</button>
           <button type="submit"
-            class="px-5 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-xs transition cursor-pointer">Save Project</button>
+            class="px-4 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition cursor-pointer">Save Project</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- SLIDE-OVER TASK EDITOR                                                -->
+  <!-- SLIDE-OVER: TASK EDITOR                                               -->
   <!-- ===================================================================== -->
-  <div id="editorBackdrop" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-40 flex justify-end">
-    <div id="editorPanel" class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col animate-slide-in">
+  <div id="editorBackdrop" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-50 flex justify-end">
+    <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col animate-slide-in">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <div>
-          <span id="editorBadge" class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">Task #1</span>
-          <h2 id="editorTitle" class="text-lg font-bold text-slate-900 mt-1">Edit Task</h2>
+        <div class="min-w-0">
+          <span id="editorBadge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-200 text-slate-700">TASK</span>
+          <h2 id="editorTitle" class="text-base font-bold text-slate-900 truncate mt-1">Edit Task</h2>
         </div>
-        <button id="btnCloseEditor" type="button" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
+        <button id="btnCloseEditor" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -596,197 +593,193 @@
       </div>
 
       <form id="editorForm" class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4">
-        <input type="hidden" id="editId" />
-
+        <input id="editId" type="hidden" />
         <div>
-          <label for="editName" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Task Name</label>
+          <label for="editName" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Name</label>
           <input id="editName" type="text" required
-            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
-            placeholder="e.g., Install Cabinets" />
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="editType" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Type</label>
+            <label for="editType" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Type</label>
             <select id="editType"
-              class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
               <option value="task">Task</option>
-              <option value="milestone">Milestone (0 days)</option>
-              <option value="phase">Phase (Summary Row)</option>
+              <option value="phase">Phase</option>
+              <option value="milestone">Milestone</option>
             </select>
           </div>
-          <div id="parentPhaseGroup">
-            <label for="editParentId" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Parent Phase / Task</label>
-            <select id="editParentId"
-              class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-              <option value="">None (Top Level)</option>
-            </select>
+          <div>
+            <label for="editWbs" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">WBS</label>
+            <input id="editWbs" type="text" placeholder="e.g. 2.1"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-brand-500" />
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="editWbs" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">WBS Code</label>
-            <input id="editWbs" type="text"
-              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
-              placeholder="e.g., 1.2" />
-          </div>
-          <div id="durationGroup">
-            <label for="editDuration" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Duration (Workdays)</label>
-            <input id="editDuration" type="number" min="0" max="365"
-              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
-          </div>
+        <div id="parentPhaseGroup">
+          <label for="editParentId" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Parent Phase / Task</label>
+          <select id="editParentId"
+            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="">None (Top Level)</option>
+          </select>
+        </div>
+
+        <div id="phaseNotice" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600">
+          Phases automatically roll up their Start Date, Finish Date, Duration, and % Complete from child tasks.
         </div>
 
         <div id="taskScheduleFields" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div id="durationGroup">
+              <label for="editDuration" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Duration (Days)</label>
+              <input id="editDuration" type="number" min="1"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
             <div>
-              <label for="editManualStart" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-                Start Date <span class="font-normal normal-case text-slate-400">(if no pred.)</span>
-              </label>
+              <label for="editManualStart" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Start Date</label>
               <input id="editManualStart" type="date"
-                class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
-            </div>
-            <div>
-              <label for="editPercent" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">% Complete</label>
-              <div class="flex items-center gap-2 pt-2">
-                <input id="editPercent" type="range" min="0" max="100" step="5"
-                  class="flex-1 accent-brand-600 cursor-pointer" />
-                <span id="editPercentLabel" class="w-10 text-right text-sm font-bold text-slate-700">0%</span>
-              </div>
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
             </div>
           </div>
 
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-            <div>
-              <label for="editPredecessors" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-                Predecessors
-              </label>
-              <input id="editPredecessors" type="text"
-                class="w-full px-3.5 py-2 text-sm font-mono rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-                placeholder="e.g., 2FS, 3SS+1, 4FF" />
-              <p class="text-[11px] text-slate-500 mt-1">
-                Comma-separated. Supports FS, SS, FF plus +/- lag workdays.
-              </p>
-            </div>
+          <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+            <div><span class="text-slate-400 font-semibold">Calculated Start:</span> <strong id="readoutStart" class="text-slate-800 ml-1">—</strong></div>
+            <div><span class="text-slate-400 font-semibold">Finish:</span> <strong id="readoutFinish" class="text-slate-800 ml-1">—</strong></div>
+          </div>
 
-            <div class="pt-2 border-t border-slate-200">
-              <div class="text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-2">Quick Add Link Helper</div>
-              <div class="grid grid-cols-12 gap-2">
-                <select id="helperPredTask" class="col-span-6 px-2.5 py-2 text-xs rounded-lg border border-slate-300 bg-white"></select>
-                <select id="helperPredType" class="col-span-3 px-2 py-2 text-xs rounded-lg border border-slate-300 bg-white font-semibold">
-                  <option value="FS">FS</option>
-                  <option value="SS">SS</option>
-                  <option value="FF">FF</option>
-                </select>
-                <input id="helperPredLag" type="number" value="0" title="Lag days (+ delay, - lead)"
-                  class="col-span-3 px-2 py-2 text-xs rounded-lg border border-slate-300 bg-white text-center" />
-              </div>
-              <button id="btnAppendPred" type="button"
-                class="mt-2 w-full py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-900 text-white transition cursor-pointer">
-                + Add Predecessor Link
-              </button>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="editPercent" class="text-xs font-semibold uppercase tracking-wider text-slate-500">% Complete</label>
+              <span id="editPercentLabel" class="text-xs font-bold text-brand-600">0%</span>
+            </div>
+            <input id="editPercent" type="range" min="0" max="100" step="5" class="w-full accent-brand-600" />
+          </div>
+
+          <div>
+            <label for="editPredecessors" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Predecessors (FS / SS / FF + Lag)</label>
+            <input id="editPredecessors" type="text" placeholder="e.g. 2SS+1, 3FS"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <div class="mt-2 flex items-center gap-1.5">
+              <select id="helperPredTask" class="flex-1 min-w-0 px-2 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"></select>
+              <select id="helperPredType" class="px-2 py-1.5 text-xs rounded-lg border border-slate-300 bg-white font-semibold">
+                <option value="FS">FS</option>
+                <option value="SS">SS</option>
+                <option value="FF">FF</option>
+              </select>
+              <input id="helperPredLag" type="number" value="0" title="Lag days" class="w-14 px-2 py-1.5 text-xs rounded-lg border border-slate-300 text-center" />
+              <button id="btnAppendPred" type="button" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white rounded-lg cursor-pointer">Link</button>
             </div>
           </div>
-        </div>
 
-        <div id="phaseNotice" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-800">
-          <strong>Phase Summary Row:</strong> Dates, Duration, and % Complete automatically roll up from child tasks assigned to this phase.
-        </div>
-
-        <!-- Assigned To / Trade & Notes -->
-        <div>
-          <label for="editAssignedTo" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Assigned To / Trade</label>
-          <input id="editAssignedTo" type="text"
-            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
-            placeholder="e.g., ABC Electric, Dave Miller" />
-        </div>
-        <div>
-          <label for="editNotes" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Notes</label>
-          <textarea id="editNotes" rows="3"
-            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
-            placeholder="Scope details, material lead times, inspection notes..."></textarea>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 pt-1">
-          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
-            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Calculated Start</div>
-            <div id="readoutStart" class="text-sm font-bold text-slate-800 mt-0.5">—</div>
+          <div>
+            <label for="editAssignedTo" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Assigned To / Trade</label>
+            <input id="editAssignedTo" type="text" placeholder="e.g. Volt Electric"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
           </div>
-          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
-            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Calculated Finish</div>
-            <div id="readoutFinish" class="text-sm font-bold text-slate-800 mt-0.5">—</div>
+
+          <div>
+            <label for="editNotes" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Notes</label>
+            <textarea id="editNotes" rows="3" placeholder="Field notes, inspection reminders..."
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
           </div>
         </div>
       </form>
 
       <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
-        <button id="btnDeleteTask" type="button"
-          class="px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer">
-          Delete
-        </button>
+        <button id="btnDeleteTask" type="button" class="px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer">Delete</button>
         <div class="flex items-center gap-2">
-          <button id="btnCancelEditor" type="button"
-            class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-xl transition cursor-pointer">
-            Cancel
-          </button>
-          <button id="btnSaveTask" type="submit" form="editorForm"
-            class="px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-xs transition cursor-pointer">
-            Save Changes
-          </button>
+          <button id="btnCancelEditor" type="button" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-xl transition cursor-pointer">Cancel</button>
+          <button id="btnSaveTask" type="submit" form="editorForm" class="px-4 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition cursor-pointer">Save Task</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: PROJECT CALENDAR & HOLIDAYS                                    -->
+  <!-- OVERLAY: EMPLOYEE SIGN IN / SIGN UP (SUPABASE AUTH)                   -->
   <!-- ===================================================================== -->
-  <div id="settingsBackdrop" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-50 flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+  <div id="authOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[70] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-6 pt-6 pb-4 text-center bg-slate-50 border-b border-slate-100">
+        <div class="inline-flex h-11 px-3.5 rounded-xl bg-slate-900 text-white font-extrabold text-sm tracking-wider items-center justify-center shadow-sm">CMC</div>
+        <h2 class="text-lg font-extrabold text-slate-900 mt-3">Cal Morling Construction</h2>
+        <p class="text-xs text-slate-500 mt-1">Sign in to access company project schedules</p>
+      </div>
+      <form id="authForm" class="p-6 space-y-4">
+        <div id="authError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs px-3 py-2 rounded-lg"></div>
+        <div id="authMessage" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs px-3 py-2 rounded-lg"></div>
+        <div>
+          <label for="authEmail" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Email</label>
+          <input id="authEmail" type="email" required placeholder="you@calmorling.com"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label for="authPassword" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Password</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <button id="btnAuthSubmit" type="submit"
+          class="w-full py-2.5 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-xs transition cursor-pointer">
+          Sign In
+        </button>
+        <div class="text-center">
+          <button id="btnAuthToggleMode" type="button" class="text-xs font-semibold text-brand-600 hover:text-brand-800 transition cursor-pointer">
+            Need an employee account? Create one
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: TEAM & ROLES MANAGEMENT (ADMIN ONLY)                           -->
+  <!-- ===================================================================== -->
+  <div id="teamModalBackdrop" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <div>
-          <h2 class="text-base font-bold text-slate-900">Project Calendar & Holidays</h2>
-          <p class="text-xs text-slate-500">Weekends (Sat/Sun) are always skipped automatically.</p>
+          <h2 class="text-base font-bold text-slate-900">Team &amp; Roles</h2>
+          <p class="text-xs text-slate-500">Add employees or guests and control what they can edit.</p>
         </div>
-        <button id="btnCloseSettings" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
+        <button id="btnCloseTeamModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <div class="p-5 overflow-y-auto custom-scroll space-y-4">
-        <div>
-          <label for="settingProjectName" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Project Name</label>
-          <input id="settingProjectName" type="text"
-            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+      <form id="teamAddForm" class="p-5 border-b border-slate-100 bg-slate-50/40 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="teamEmail" type="email" required placeholder="employee@calmorling.com"
+            class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <input id="teamName" type="text" placeholder="Full Name"
+            class="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
         </div>
-        <div>
-          <label for="settingStartDate" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Default Start Date</label>
-          <input id="settingStartDate" type="date"
-            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        <div class="flex gap-2">
+          <select id="teamRole"
+            class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 font-medium">
+            <option value="admin">Admin — Full Control &amp; Team</option>
+            <option value="pm">PM / Lead — Edit Schedules</option>
+            <option value="crew">Field Crew — % Complete &amp; Notes</option>
+            <option value="guest" selected>Guest — View Only</option>
+          </select>
+          <button type="submit"
+            class="px-4 py-2 text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-xl transition cursor-pointer shrink-0">
+            Save Member
+          </button>
         </div>
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Add Non-Working Holiday</label>
-          <div class="flex gap-2">
-            <input id="inputNewHoliday" type="date"
-              class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500" />
-            <button id="btnAddHoliday" type="button"
-              class="px-4 py-2 text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white rounded-xl transition cursor-pointer">
-              Add
-            </button>
-          </div>
-        </div>
-        <div>
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Current Holidays</div>
-          <ul id="holidayList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50"></ul>
-        </div>
+      </form>
+
+      <div class="flex-1 overflow-y-auto custom-scroll p-5">
+        <div id="teamListError" class="hidden mb-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs px-3 py-2 rounded-lg"></div>
+        <ul id="teamMemberList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white">
+          <li class="px-4 py-3 text-xs text-slate-400 text-center">Loading team...</li>
+        </ul>
       </div>
 
       <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-end">
-        <button id="btnDoneSettings" type="button"
-          class="px-5 py-2 text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white rounded-xl transition cursor-pointer">
+        <button id="btnDoneTeamModal" type="button"
+          class="px-5 py-2 text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white rounded-xl transition cursor-pointer">
           Done
         </button>
       </div>
@@ -899,12 +892,22 @@
     const MIN_LIST_WIDTH = 240;
     const MIN_GANTT_WIDTH = 260;
 
+    // Supabase Cloud Sync Configuration
+    const SUPABASE_URL = 'https://hzinmedczfzzcueocvtt.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_qSI5twG-tX5gmjfubtrOpw_Co2dXRj7';
+    const CLOUD_DOC_ID = 'cmc-main-portfolio';
+    const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
+
+    // Color palette for Gantt chart phases and their child task bars
     const PHASE_COLORS = [
-      { bar: '#3b82f6', progress: '#1d4ed8' },
-      { bar: '#10b981', progress: '#047857' },
-      { bar: '#8b5cf6', progress: '#6d28d9' },
-      { bar: '#f97316', progress: '#c2410c' },
-      { bar: '#06b6d4', progress: '#0e7490' },
+      { bar: '#3b82f6', progress: '#1d4ed8' }, // Blue
+      { bar: '#0d9488', progress: '#0f766e' }, // Teal
+      { bar: '#8b5cf6', progress: '#6d28d9' }, // Violet
+      { bar: '#f59e0b', progress: '#d97706' }, // Amber
+      { bar: '#10b981', progress: '#059669' }, // Emerald
+      { bar: '#ec4899', progress: '#be185d' }, // Pink
     ];
 
     // Table column definitions for resizable Task List
@@ -1139,13 +1142,84 @@
     function savePortfolio() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(portfolio));
-        const statSaved = document.getElementById('statSaved');
-        if (statSaved) {
-          statSaved.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Auto-saved';
-        }
+        setSyncBadge('syncing', 'Syncing...');
+        syncPortfolioToCloud();
       } catch (err) {
         console.error('Failed to save portfolio:', err);
       }
+    }
+
+    function setSyncBadge(state, label) {
+      const statSaved = document.getElementById('statSaved');
+      if (!statSaved) return;
+      if (state === 'cloud') {
+        statSaved.className = 'text-emerald-600 inline-flex items-center gap-1';
+        statSaved.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> ${label}`;
+      } else if (state === 'syncing') {
+        statSaved.className = 'text-blue-600 inline-flex items-center gap-1';
+        statSaved.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span> ${label}`;
+      } else {
+        statSaved.className = 'text-amber-600 inline-flex items-center gap-1';
+        statSaved.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> ${label}`;
+      }
+    }
+
+    async function loadPortfolioFromCloud() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from('cmc_portfolios')
+          .select('data')
+          .eq('id', CLOUD_DOC_ID)
+          .maybeSingle();
+
+        if (error) {
+          console.warn('Supabase load warning:', error.message);
+          setSyncBadge('local', 'Local only');
+          return;
+        }
+
+        if (data && data.data && Array.isArray(data.data.projects)) {
+          portfolio = data.data;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(portfolio));
+          if (activeProjectId) renderActiveSchedule();
+          else renderPortfolio();
+          setSyncBadge('cloud', 'Cloud synced');
+        } else {
+          // First time connecting: seed Supabase with the current portfolio
+          await syncPortfolioToCloud();
+        }
+      } catch (err) {
+        console.warn('Could not reach Supabase:', err);
+        setSyncBadge('local', 'Local only');
+      }
+    }
+
+    let cloudSaveTimer = null;
+    async function syncPortfolioToCloud() {
+      if (!supabaseClient) return;
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(async () => {
+        try {
+          const { error } = await supabaseClient
+            .from('cmc_portfolios')
+            .upsert({
+              id: CLOUD_DOC_ID,
+              data: portfolio,
+              updated_at: new Date().toISOString(),
+            });
+
+          if (error) {
+            console.warn('Supabase save warning:', error.message);
+            setSyncBadge('local', 'Local only');
+            return;
+          }
+          setSyncBadge('cloud', 'Cloud synced');
+        } catch (err) {
+          console.warn('Could not save to Supabase:', err);
+          setSyncBadge('local', 'Local only');
+        }
+      }, 400);
     }
 
     function getActiveProject() {
@@ -2724,8 +2798,306 @@
     // Boot Application
     window.addEventListener('DOMContentLoaded', () => {
       initSplitResizer();
-      showPortfolioView();
+      initAuth();
     });
+
+    /* =====================================================================
+     * 8. EMPLOYEE AUTHENTICATION (SUPABASE AUTH)
+     * ===================================================================== */
+    let authMode = 'signin'; // 'signin' | 'signup'
+    let currentUser = null;
+    let currentUserRole = 'guest'; // 'admin' | 'pm' | 'crew' | 'guest'
+
+    const ROLE_META = {
+      admin: { label: 'Admin', cls: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
+      pm:    { label: 'PM / Lead', cls: 'bg-blue-100 text-blue-800 border-blue-200' },
+      crew:  { label: 'Crew', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+      guest: { label: 'Guest (View Only)', cls: 'bg-slate-100 text-slate-600 border-slate-200' },
+    };
+
+    function canManageTeam() { return currentUserRole === 'admin'; }
+    function canEditProjects() { return currentUserRole === 'admin' || currentUserRole === 'pm'; }
+    function canDeleteProjects() { return currentUserRole === 'admin'; }
+    function canEditStructure() { return currentUserRole === 'admin' || currentUserRole === 'pm'; }
+    function canUpdateProgress() { return currentUserRole === 'admin' || currentUserRole === 'pm' || currentUserRole === 'crew'; }
+
+    function applyRolePermissionsUI() {
+      const badge = document.getElementById('userRoleBadge');
+      const btnTeam = document.getElementById('btnTeamModal');
+      const meta = ROLE_META[currentUserRole] || ROLE_META.guest;
+
+      if (badge) {
+        badge.textContent = meta.label;
+        badge.className = `hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${meta.cls}`;
+      }
+      if (btnTeam) {
+        btnTeam.classList.toggle('hidden', !canManageTeam());
+        btnTeam.classList.toggle('inline-flex', canManageTeam());
+      }
+
+      // Hide write-action buttons when user lacks permission
+      const btnNewProjTop = document.getElementById('btnNewProjectTop');
+      const btnNewProjHero = document.getElementById('btnNewProjectHero');
+      const btnAddTask = document.getElementById('btnAddTask');
+      const btnReset = document.getElementById('btnResetPortfolio');
+      const btnSaveTask = document.getElementById('btnSaveTask');
+      const btnDeleteTask = document.getElementById('btnDeleteTask');
+
+      if (!canEditProjects() && btnNewProjTop) btnNewProjTop.classList.add('hidden');
+      if (btnNewProjHero) btnNewProjHero.classList.toggle('hidden', !canEditProjects());
+      if (btnAddTask && activeProjectId) {
+        btnAddTask.classList.toggle('hidden', !canEditStructure());
+        btnAddTask.classList.toggle('inline-flex', canEditStructure());
+      }
+      if (btnReset) btnReset.classList.toggle('hidden', !canDeleteProjects());
+      if (btnSaveTask) btnSaveTask.classList.toggle('hidden', !canUpdateProgress());
+      if (btnDeleteTask) btnDeleteTask.classList.toggle('hidden', !canEditStructure());
+
+      // Toggle form field read-only states inside the Task Editor
+      const structuralIds = ['editName', 'editType', 'editParentId', 'editWbs', 'editDuration', 'editManualStart', 'editPredecessors', 'editAssignedTo', 'helperPredTask', 'helperPredType', 'helperPredLag', 'btnAppendPred'];
+      structuralIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !canEditStructure();
+      });
+      const progressIds = ['editPercent', 'editNotes'];
+      progressIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !canUpdateProgress();
+      });
+    }
+
+    async function fetchUserRole(email) {
+      if (!supabaseClient || !email) {
+        currentUserRole = 'admin';
+        applyRolePermissionsUI();
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient
+          .from('employees')
+          .select('role')
+          .eq('email', email.toLowerCase())
+          .maybeSingle();
+
+        if (error) {
+          console.warn('Role lookup error:', error.message);
+          showErrorBanner(`Role check error: ${error.message}`);
+          currentUserRole = 'guest';
+        } else if (data && data.role && ROLE_META[data.role]) {
+          currentUserRole = data.role;
+        } else {
+          // Default any unlisted account to read-only Guest
+          currentUserRole = 'guest';
+        }
+      } catch (err) {
+        console.warn('Could not fetch role:', err);
+        showErrorBanner(`Role check error: ${err.message || err}`);
+        currentUserRole = 'guest';
+      }
+      applyRolePermissionsUI();
+    }
+
+    async function loadTeamMembers() {
+      const listEl = document.getElementById('teamMemberList');
+      const errEl = document.getElementById('teamListError');
+      errEl.classList.add('hidden');
+      if (!supabaseClient) return;
+
+      const { data, error } = await supabaseClient
+        .from('employees')
+        .select('email, full_name, role')
+        .order('role', { ascending: true });
+
+      if (error) {
+        errEl.textContent = `Could not load team list: ${error.message}`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        listEl.innerHTML = '<li class="px-4 py-3 text-xs text-slate-400 text-center">No members yet. Add your first team member above.</li>';
+        return;
+      }
+
+      listEl.innerHTML = '';
+      data.forEach(member => {
+        const li = document.createElement('li');
+        li.className = 'px-4 py-2.5 flex items-center justify-between gap-2 text-xs';
+        const meta = ROLE_META[member.role] || ROLE_META.guest;
+        li.innerHTML = `
+          <div class="min-w-0">
+            <div class="font-semibold text-slate-800 truncate">${escapeHtml(member.full_name || member.email)}</div>
+            <div class="text-slate-400 truncate">${escapeHtml(member.email)}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${meta.cls}">${meta.label}</span>
+            <button type="button" data-remove="${escapeHtml(member.email)}" title="Remove Member"
+              class="p-1 text-slate-400 hover:text-rose-600 rounded transition cursor-pointer">✕</button>
+          </div>
+        `;
+        li.querySelector('[data-remove]').addEventListener('click', async () => {
+          const { error: delErr } = await supabaseClient.from('employees').delete().eq('email', member.email);
+          if (delErr) {
+            errEl.textContent = delErr.message;
+            errEl.classList.remove('hidden');
+          } else {
+            showToast(`Removed ${member.email}`);
+            loadTeamMembers();
+          }
+        });
+        listEl.appendChild(li);
+      });
+    }
+
+    function initTeamModal() {
+      const backdrop = document.getElementById('teamModalBackdrop');
+      const openBtn = document.getElementById('btnTeamModal');
+      const closeBtn = document.getElementById('btnCloseTeamModal');
+      const doneBtn = document.getElementById('btnDoneTeamModal');
+      const form = document.getElementById('teamAddForm');
+      const errEl = document.getElementById('teamListError');
+
+      const close = () => backdrop.classList.add('hidden');
+      openBtn?.addEventListener('click', () => {
+        backdrop.classList.remove('hidden');
+        loadTeamMembers();
+      });
+      closeBtn?.addEventListener('click', close);
+      doneBtn?.addEventListener('click', close);
+      backdrop?.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!supabaseClient) return;
+        errEl.classList.add('hidden');
+        const email = document.getElementById('teamEmail').value.trim().toLowerCase();
+        const full_name = document.getElementById('teamName').value.trim();
+        const role = document.getElementById('teamRole').value;
+
+        const { error } = await supabaseClient
+          .from('employees')
+          .upsert({ email, full_name, role });
+
+        if (error) {
+          errEl.textContent = error.message;
+          errEl.classList.remove('hidden');
+          return;
+        }
+        document.getElementById('teamEmail').value = '';
+        document.getElementById('teamName').value = '';
+        showToast(`Saved ${email} as ${ROLE_META[role].label}`);
+        loadTeamMembers();
+      });
+    }
+
+    function initAuth() {
+      initTeamModal();
+      const authOverlay = document.getElementById('authOverlay');
+      const authForm = document.getElementById('authForm');
+      const authError = document.getElementById('authError');
+      const authMessage = document.getElementById('authMessage');
+      const btnToggle = document.getElementById('btnAuthToggleMode');
+      const btnSubmit = document.getElementById('btnAuthSubmit');
+      const userMenu = document.getElementById('userMenu');
+      const userEmailLabel = document.getElementById('userEmailLabel');
+      const btnSignOut = document.getElementById('btnSignOut');
+
+      const showAppForUser = (user) => {
+        currentUser = user;
+        authOverlay.classList.add('hidden');
+        userMenu.classList.remove('hidden');
+        userMenu.classList.add('flex');
+        userEmailLabel.textContent = user?.email || '';
+        showPortfolioView();
+        loadPortfolioFromCloud();
+        fetchUserRole(user?.email);
+      };
+
+      const showLoginScreen = () => {
+        currentUser = null;
+        authOverlay.classList.remove('hidden');
+        userMenu.classList.add('hidden');
+        userMenu.classList.remove('flex');
+        userEmailLabel.textContent = '';
+      };
+
+      btnToggle.addEventListener('click', () => {
+        authError.classList.add('hidden');
+        authMessage.classList.add('hidden');
+        if (authMode === 'signin') {
+          authMode = 'signup';
+          btnSubmit.textContent = 'Create Employee Account';
+          btnToggle.textContent = 'Already have an account? Sign in';
+        } else {
+          authMode = 'signin';
+          btnSubmit.textContent = 'Sign In';
+          btnToggle.textContent = 'Need an employee account? Create one';
+        }
+      });
+
+      authForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!supabaseClient) return;
+        authError.classList.add('hidden');
+        authMessage.classList.add('hidden');
+        const email = document.getElementById('authEmail').value.trim();
+        const password = document.getElementById('authPassword').value;
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = authMode === 'signin' ? 'Signing in...' : 'Creating account...';
+
+        try {
+          if (authMode === 'signin') {
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            if (data.user) showAppForUser(data.user);
+          } else {
+            const { data, error } = await supabaseClient.auth.signUp({ email, password });
+            if (error) throw error;
+            if (data.session && data.user) {
+              showAppForUser(data.user);
+            } else {
+              authMessage.textContent = 'Account created! Check your email to confirm, then sign in.';
+              authMessage.classList.remove('hidden');
+              authMode = 'signin';
+              btnToggle.textContent = 'Need an employee account? Create one';
+            }
+          }
+        } catch (err) {
+          authError.textContent = err.message || 'Authentication failed. Please check your email and password.';
+          authError.classList.remove('hidden');
+        } finally {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = authMode === 'signin' ? 'Sign In' : 'Create Employee Account';
+        }
+      });
+
+      btnSignOut.addEventListener('click', async () => {
+        if (supabaseClient) await supabaseClient.auth.signOut();
+        showLoginScreen();
+        showToast('Signed out');
+      });
+
+      if (!supabaseClient) {
+        showAppForUser({ email: 'Local Mode' });
+        return;
+      }
+
+      supabaseClient.auth.getSession().then(({ data }) => {
+        if (data?.session?.user) {
+          showAppForUser(data.session.user);
+        } else {
+          showLoginScreen();
+        }
+      });
+
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        if (session?.user && !currentUser) {
+          showAppForUser(session.user);
+        } else if (!session?.user && currentUser) {
+          showLoginScreen();
+        }
+      });
+    }
   </script>
 </body>
 </html>
